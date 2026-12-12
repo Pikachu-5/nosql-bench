@@ -1,32 +1,32 @@
-# BenchForge
+# ![BenchForge — 236,366 measured operations across 60 verified runs, 20 configurations and 5 databases](docs/images/benchforge.svg)
 
-**A local database benchmark platform built with C++20 and C# Blazor.**
+<p align="center">
+  <a href="#measured-results"><strong>Results</strong></a> ·
+  <a href="#what-i-built"><strong>Engineering</strong></a> ·
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="docs/BENCHMARK_RESULTS_2026-10-06.md"><strong>Report</strong></a>
+</p>
 
-BenchForge runs a seeded synthetic feed workload against **FeedKV, Redis, MongoDB, Cassandra and Neo4j**. It combines an isolated C++ load engine, a local control API, a purpose-built in-memory database and a dashboard for configuring runs and comparing saved measurements.
+**What happens to a social feed when everyone follows the same account?** I built BenchForge to measure that shift across five databases. I wrote [FeedKV](src/feedkv_server.cpp), an in-memory C++ database, and benchmarked it alongside Redis, MongoDB, Cassandra and Neo4j using the same six feed operations.
 
-[Quick start](#quick-start) · [Measured results](#measured-results) · [Architecture](ARCHITECTURE.md) · [Adapter guide](docs/ADAPTERS.md) · [Full benchmark report](docs/BENCHMARK_RESULTS_2026-10-06.md)
+The [October 2026 experiment](evidence/benchmarks/bf_20261006_v2/) recorded **236,366 operations with zero measured errors, timeouts or dropped samples**. You can [verify every run with Python](#verify-the-saved-results) without starting a database.
 
-![BenchForge workload configuration and a completed local FeedKV run](docs/screenshots/configure.jpg)
-
-## What it does
-
-- **Runs six database operations:** timeline reads, profile reads, likes, post creation, hashtag searches and follows, with configurable weights, dataset sizes and normal/celebrity scenarios.
-- **Controls load:** closed-loop concurrency or a shared open-loop request rate, read-only warm-up, seeded generation and actual elapsed-time throughput.
-- **Records evidence:** per-operation p50/p95/p99/p99.9, errors, timeouts, scheduling lag, calibration, host details, database versions, storage settings and JSON/CSV artifacts.
-- **Compares saved runs:** matching-condition checks, visible exclusions, and medians with minimum–maximum ranges across at least three valid repetitions. Percentile samples are never pooled.
-- **Handles interrupted runs:** cooperative cancellation, owned-namespace cleanup, retained failure diagnostics and journal-based crash recovery.
-
-The workload uses synthetic profiles, posts and relationships. Each database is an independent target. The platform, dashboard and result archive run locally.
+![BenchForge dashboard showing six operation weights and a completed local FeedKV demo with zero errors and timeouts](docs/screenshots/configure.jpg)
 
 ## Measured results
 
-The committed experiment contains **60 valid captures across 20 configurations**, with **three repetitions each**. All captures completed with **zero measured errors, timeouts or dropped telemetry**, and successful namespace cleanup. Native integration checks passed for all five targets; the default CTest suite passed all nine checks, and the dashboard build completed with zero warnings or errors.
+With 64 users and 128 follows, the **normal** scenario starts each user with two followers. In the **celebrity** scenario, all 63 other users follow one account, and the generator directs more new posts to it. In FeedKV and Redis, a single post from that account can now update 63 timelines.
 
-Each database ran alone in a Linux Docker container capped at **2 CPUs and 2 GiB memory**, with a Windows Release worker, two client threads, seed 42, 64 users, 256 initial posts, 128 follows and eight hashtags. Runs used a one-second warm-up and five-second requested measurement window.
+**FeedKV and Redis traded places.** FeedKV had the higher median in the normal workload, at **2,549.6 ops/s**. Redis had the higher median in the celebrity workload, at **2,232.2 ops/s**. Their ranges overlapped in both scenarios.
 
-**Closed-loop throughput — median ops/s (minimum–maximum), three runs per cell:**
+![Closed-loop throughput for five databases. Circles mark normal medians and diamonds mark celebrity medians. Lines span the lowest to highest run. Exact figures follow.](docs/images/throughput.svg)
 
-| Database | Normal workload | Celebrity workload |
+<details>
+<summary><strong>Exact throughput, server versions and test conditions</strong></summary>
+
+Each cell shows median operations per second and the full range of three closed-loop runs. Each worker waits for a response before sending its next request.
+
+| Database | Normal | Celebrity |
 | :--- | ---: | ---: |
 | FeedKV 0.2 | 2,549.6 (2,419.8–2,635.3) | 2,132.4 (1,956.4–2,327.1) |
 | Redis 7.4.11 | 2,473.0 (2,436.2–2,559.6) | 2,232.2 (1,959.6–2,322.2) |
@@ -34,94 +34,114 @@ Each database ran alone in a Linux Docker container capped at **2 CPUs and 2 GiB
 | Cassandra 4.1.12 | 207.5 (167.3–208.7) | 321.8 (275.7–321.9) |
 | Neo4j 5.26.31 | 325.3 (252.6–386.1) | 603.5 (471.7–678.3) |
 
-All 30 open-loop captures completed their 500 requests at an offered rate of 100 ops/s. That offered load is not a maximum-capacity measurement.
+- **Host** — One Linux container at a time on Docker Desktop, capped at 2 CPUs and 2 GiB. Two client threads ran in a Windows Release build.
+- **Dataset** — Seed 42, 64 users, 256 initial posts, 128 follows and 8 hashtags. The celebrity profile sets `celebrity_post_percent = 10`.
+- **Timing** — A one-second read-only warm-up precedes each five-second measurement window. Throughput includes the time to finish outstanding requests.
+- **Scope** — FeedKV and Redis ran without persistence. The other databases used their native durability settings. Protocols, storage models, fixed run order and warm server state all affect these single-host results.
 
-FeedKV and Redis throughput ranges overlap, and the lead changes by scenario. These are small, single-host workload results. Native models, protocols and durability differ across databases; fixed run order, warm server state and host activity also affect interpretation. The [full report](docs/BENCHMARK_RESULTS_2026-10-06.md) includes operation latency, provenance and limitations; [raw evidence](evidence/benchmarks/bf_20261006_v2/) includes every capture, resource observations and verification output.
-
-<details>
-<summary><strong>See the saved-run analysis and repetition views</strong></summary>
-
-Compare two captures with their workload, validity and host conditions visible:
-
-![Saved FeedKV and Redis captures with matching workload and host settings](docs/screenshots/analysis.jpg)
-
-Inspect accepted repetitions, per-run medians and minimum–maximum ranges:
-
-![Three accepted repetitions for FeedKV and Redis, with operation latency and throughput ranges](docs/screenshots/repetitions.jpg)
-
-The Analysis screenshots show captures from the committed experiment. The configuration screenshot shows a separate local FeedKV demonstration run. All screenshots come from the running application.
+[Experiment manifest](evidence/benchmarks/bf_20261006_v2/experiment.json) · [All 20 groups](evidence/benchmarks/bf_20261006_v2/aggregate.json) · [Per-operation latency](docs/BENCHMARK_RESULTS_2026-10-06.md#per-operation-latency)
 
 </details>
 
+In **open loop**, the scheduler offered 100 operations per second across both workers. Each of the 30 runs completed all 500 scheduled requests. The test left maximum capacity unmeasured.
+
+> These short, single-host runs compare specific implementations. Only FeedKV and Redis share both a protocol and a volatile storage model. Three repetitions give a useful range, but they cannot establish a general database ranking.
+
+## What I built
+
+When a user opens their timeline, they want the newest 20 posts from people they follow. I implemented that read five ways and built the [benchmark architecture](ARCHITECTURE.md) around the tradeoff between preparing a feed on write and assembling it on read.
+
+| Database | How the feed is served | Client | Port |
+| :--- | :--- | :--- | ---: |
+| [FeedKV](src/feedkv_server.cpp) | Update follower timelines on write and read the stored top 20 | [RESP2 subset](src/resp_client.cpp) | 6380 |
+| [Redis](src/database_adapter.cpp) | Use sets for relationships and sorted sets for timelines | [Shared RESP2 client](src/resp_client.cpp) | 6379 |
+| [MongoDB](src/mongo_adapter.cpp) | Aggregate indexed post documents at read time | [OP_MSG / BSON](src/mongo_client.cpp) | 27017 |
+| [Cassandra](src/cassandra_adapter.cpp) | Read author partitions and merge their newest posts | [CQL v4](src/cql_client.cpp) | 9042 |
+| [Neo4j](src/neo4j_adapter.cpp) | Traverse follow relationships and order the resulting posts | [HTTP Query API v2](src/neo4j_client.cpp) | 7474 |
+
+### From workload to evidence
+
+1. **Generate the feed.** The [seeded generator](src/workload.cpp) selects timeline reads (40%), profile reads (25%), likes (15%), new posts (10%), hashtag searches (5%) and follows (5%). Change the weights in the [smoke profile](config/feedkv-smoke.conf) or dashboard.
+2. **Isolate the measurement.** The [control API](src/control_api.cpp) launches a separate [C++ worker](src/runner.cpp) for each run. The API and browser stay outside the timed request path. The worker measures service latency and scheduling delay separately.
+3. **Verify the run.** The [verifier](scripts/verify_evidence.py) checks file hashes, reconciles CSV counts with JSON, recalculates throughput and rebuilds the aggregates. Failed runs retain their diagnostics.
+4. **Compare like workloads.** The [Blazor dashboard](ui/Pages/Analysis.razor) checks host and workload settings before showing percentage changes. It reports medians and ranges across at least three eligible runs, keeping each run’s p50, p95, p99 and p99.9 separate.
+
+<details>
+<summary><strong>See the comparison dashboard and repeated measurements</strong></summary>
+
+The first pair of FeedKV and Redis runs shows a 6.2% throughput difference. Scroll down in Analysis to see how much that difference varies across the other runs.
+
+![Analysis showing matching host and workload settings for the first normal closed-loop FeedKV and Redis runs](docs/screenshots/analysis.jpg)
+
+![Three accepted repetitions per database with median throughput and latency ranges by operation](docs/screenshots/repetitions.jpg)
+
+The configuration screenshot shows a separate local demo. Both Analysis views use the archived experiment.
+
+</details>
+
+### A bug that changed the experiment
+
+I stopped the [first experiment](evidence/benchmarks/bf_20261006/experiment.json) after small requests stalled on the RESP connection. Nagle’s algorithm was batching small writes while the receiver delayed acknowledgments. I enabled `TCP_NODELAY` on the [client](src/resp_client.cpp) and [FeedKV server](src/feedkv_server.cpp), kept the failed attempt for diagnosis and reran the suite. Only the [completed experiment](evidence/benchmarks/bf_20261006_v2/verification.json) contributes to the numbers above.
+
 ## Quick start
 
-The commands below use Windows PowerShell, the environment used for the recorded experiment.
-
-**Requirements:** CMake and a C++20 compiler (tested with MinGW), the .NET 9 SDK, and Python 3 for regression checks and experiment scripts. Docker Desktop with Linux containers is required for the automated five-database suite. Python scripts use the standard library.
-
-### 1. Build
+Use Windows PowerShell from the repository root after cloning.
 
 ```powershell
 git clone https://github.com/Pikachu-5/nosql-bench.git
 cd nosql-bench
-cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
-cmake --build build --parallel
-dotnet restore ui\BenchForge.UI.csproj
 ```
 
-### 2. Open the committed results
+### Verify the saved results
 
-No running database is needed to inspect saved captures:
+With Python 3, run the standard-library verifier. Expect **60 valid runs across 20 groups**.
 
 ```powershell
 python scripts/verify_evidence.py evidence/benchmarks/bf_20261006_v2
-python scripts/import_experiment.py evidence/benchmarks/bf_20261006_v2
 ```
 
-Start the control API and dashboard in **separate terminals**, both from the repository root:
+### Run your first benchmark
+
+Build the engine and FeedKV together with CMake 3.22+ and a C++20 compiler. These commands use MinGW.
 
 ```powershell
-.\build\benchforge.exe serve
-```
-
-```powershell
-dotnet run --project ui\BenchForge.UI.csproj --launch-profile http
-```
-
-Open [localhost:5180/analysis](http://localhost:5180/analysis) and select matching `bf_20261006_v2` captures. The API listens on `127.0.0.1:8080`. Import accepts identical existing files and refuses conflicting captures; saved results remain available after API restarts.
-
-### 3. Run FeedKV
-
-Start its volatile in-memory server in another terminal:
-
-```powershell
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
 .\build\benchforge.exe feedkv
 ```
 
-Choose **FeedKV** in the dashboard, or run the supplied small CLI profile:
+Leave FeedKV running on port `6380`. Open a second terminal in the repository root.
 
 ```powershell
 .\build\benchforge.exe validate --config config\feedkv-smoke.conf
 .\build\benchforge.exe run --config config\feedkv-smoke.conf
 ```
 
-The default FeedKV port is `6380`. Run files appear under `runs/<run-id>/`; dashboard runs use `runs/api/<run-id>/`. `config/default.conf` selects `noop`, which measures harness overhead without accessing a database.
+Look for `valid=true` and `cleanup=run namespace removed`. Open `runs/<run-id>/summary.json` for the run conditions and `operations.csv` for latency by operation. The [default profile](config/default.conf) uses `noop` to measure harness overhead alone.
 
-## Database targets
+### Explore the dashboard
 
-| Target | Client path | Workload model | Default port |
-| :--- | :--- | :--- | ---: |
-| **FeedKV** | RESP2 subset | Volatile C++ store with materialized feed/tag indexes | 6380 |
-| **Redis** | Same RESP client | Native keys, sets and sorted sets; materialized feeds | 6379 |
-| **MongoDB** | Native OP_MSG/BSON | Indexed documents and read-time timeline aggregation | 27017 |
-| **Cassandra** | Native CQL v4 | Prepared queries, query-specific partitions and timeline merging | 9042 |
-| **Neo4j** | HTTP Query API v2 | Indexed graph nodes and native relationships | 7474 |
+Use the **.NET 9 SDK** and the Release build above. Saved results work with all database servers stopped. The importer verifies the archive, skips identical files and refuses conflicting copies.
 
-Connections are local-only. MongoDB, Cassandra and Neo4j use unauthenticated local test servers. Each adapter loads synthetic data into its own namespace and cleans only data owned by that run. FeedKV implements the RESP commands needed by this workload and has no persistence. See the [adapter guide](docs/ADAPTERS.md) for versions, setup, schema, durability and integration checks.
+**Terminal 1** · Import the results and start the control API on `127.0.0.1:8080`.
+
+```powershell
+python scripts/import_experiment.py evidence/benchmarks/bf_20261006_v2
+.\build\benchforge.exe serve
+```
+
+**Terminal 2** · Start the Blazor WebAssembly dashboard.
+
+```powershell
+dotnet restore ui\BenchForge.UI.csproj
+dotnet run --project ui\BenchForge.UI.csproj --launch-profile http
+```
+
+**[Open FeedKV vs. Redis in Analysis](http://localhost:5180/analysis?baseline=experiments~bf_20261006_v2_feedkv_normal_closed_loop_1&candidate=experiments~bf_20261006_v2_redis_normal_closed_loop_1)** and look for **3 accepted repetitions** on each side. To start a new run, keep FeedKV running, open [Configure](http://localhost:5180/), select **FeedKV** and click **Start run**.
 
 ## Reproduce the experiment
 
-With the Release build ready and Docker Desktop running:
+With Docker Desktop running Linux containers, use a fresh experiment ID. The suite needs loopback ports `16380`, `16379`, `27018`, `9042` and `7474` free.
 
 ```powershell
 docker build -f Dockerfile.benchmark -t benchforge-feedkv:local .
@@ -129,37 +149,36 @@ python scripts/benchmark_suite.py --experiment benchmark_local_001 --repetitions
 python scripts/verify_evidence.py evidence/benchmarks/benchmark_local_001
 ```
 
-Use a fresh experiment ID each time. The suite pins official server image digests, checks readiness and native integrations, then runs the four scenario/load combinations on one database container at a time. It uses 2 CPU/2 GiB caps with no additional swap and publishes ports only on loopback. It refuses occupied ports and removes its own containers and anonymous volumes on exit. Failed evidence is retained and marked unfinished.
+The [suite](scripts/benchmark_suite.py) checks each server before measuring **5 databases × 2 scenarios × 2 load modes × 3 repetitions**. It pins the four external images by digest, runs one database at a time and removes its containers and anonymous volumes on exit.
 
-Raw JSON/CSV, configurations, image/build provenance, resource observations, server/available GC logs and aggregates are saved under `evidence/benchmarks/<experiment>/`. Analysis copies live under `runs/experiments/`. Resource observations cover the full worker lifetime, including loading; GC pauses are not isolated.
+| Where to look | What you’ll find |
+| :--- | :--- |
+| `evidence/benchmarks/<experiment>/` | Configurations, build and image details, raw results, logs and aggregates |
+| `runs/experiments/` | Local copies for Analysis, including imported results |
+| `runs/api/<run-id>/` | Dashboard run files and recovery journal |
 
-## Verification and recovery
+<details>
+<summary><strong>Run the tests or recover an interrupted run</strong></summary>
 
 ```powershell
 ctest --test-dir build --output-on-failure
 dotnet run --project tests\ComparisonChecks
 ```
 
-Default CTest covers archive boundaries, parsers, HTTP framing, cancellation/recovery, API failure diagnostics, aggregation, elapsed-time accounting and open-loop send lag. It starts bounded FeedKV fixtures and needs no external database. Live native checks are documented in the [adapter guide](docs/ADAPTERS.md).
+With Python available at CMake configuration time, the nine CTest checks cover parsing, archive boundaries, HTTP framing, cancellation, recovery and measurement accuracy. The .NET checks cover eligibility and repetition summaries. See the [adapter guide](docs/ADAPTERS.md) for live integration checks. Use local test servers only. The adapters assume loopback access and unauthenticated endpoints.
 
-Cancellation lets the worker finish its current operation, clean its owned namespace and save an invalid diagnostic capture. The API allows 30 seconds before forced termination. After a crash, inspect the run journal and recover that exact namespace:
+Cancellation gives the worker 30 seconds to finish its current operation, clean up its namespace and save diagnostics. After a crash, inspect the journal and replace `<run-id>` with the affected dashboard run.
 
 ```powershell
-.\build\benchforge.exe recover --manifest runs/api/<run-id>/recovery.json
+.\build\benchforge.exe recover --manifest "runs/api/<run-id>/recovery.json"
 ```
 
-Recovery refuses a live recorded worker and validates the endpoint and run identity. Successful recovery is idempotent. A crash between namespace acquisition and journal commit can still require manual inspection. Details are in [ARCHITECTURE.md](ARCHITECTURE.md).
+Recovery checks the recorded worker, endpoint and run identity before cleanup. Repeating a successful recovery is safe. A crash before the first journal write can require manual inspection.
 
-## Project layout
+</details>
 
-| Path | Contents |
-| :--- | :--- |
-| `src/`, `include/benchforge/` | C++ load engine, protocols, adapters, API and FeedKV server |
-| `ui/` | Blazor configuration, run status and saved-result analysis |
-| `config/` | Harness and database smoke profiles |
-| `scripts/` | Container experiment driver, evidence verifier and importer |
-| `tests/` | Native correctness checks and measurement regressions |
-| `evidence/benchmarks/` | Committed experiment artifacts and provenance |
-| `docs/` | Adapter guide, measured results, verification history and screenshots |
+---
 
-Vendored [nlohmann/json 3.12.0](include/nlohmann/) is covered by its bundled [MIT license](include/nlohmann/LICENSE.MIT).
+[Architecture](ARCHITECTURE.md) · [Adapter guide](docs/ADAPTERS.md) · [Verification history](docs/VERIFICATION_2026-10-06.md) · [Raw evidence](evidence/benchmarks/bf_20261006_v2/)
+
+<sub>BenchForge includes [nlohmann/json 3.12.0](include/nlohmann/) under its [MIT license](include/nlohmann/LICENSE.MIT).</sub>

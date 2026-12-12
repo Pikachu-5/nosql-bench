@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="475" viewBox="0 0 1120 475" role="img" aria-labelledby="title desc">
+  <title id="title">Closed-loop throughput in operations per second</title>
+  <desc id="desc">Each marker shows the median of three runs. Whiskers show the full observed range. See the adjacent table for values.</desc>
+  <rect width="1120" height="475" rx="18" fill="#f0f5f8"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#142e40">
+    <text x="32" y="48" font-size="27" font-weight="700">Closed-loop throughput</text>
+    <text x="32" y="80" font-size="19" fill="#496475">Median and range of three runs · ops/s</text>
+    <g font-size="21" text-anchor="end" font-weight="600">
+      <circle cx="862" cy="70" r="7" fill="#1468cc"/>
+      <text x="950" y="77" fill="#135aba">Normal</text>
+      <path d="m978 61 9 9-9 9-9-9Z" fill="#007e72"/>
+      <text x="1088" y="77" fill="#006e64">Celebrity</text>
+    </g>
+    <path d="M32 100h1056 M32 164h1056 M32 228h1056 M32 292h1056 M32 356h1056 M32 420h1056" stroke="#d1dfe6"/>
+    <g font-size="18" text-anchor="middle" fill="#496475">
+      <path d="M178 100v320" stroke="#bfd2dd" stroke-dasharray="4 4"/>
+      <text x="178" y="450">0</text>
+      <path d="M290 100v320" stroke="#bfd2dd" stroke-dasharray="4 4"/>
+      <text x="290" y="450">500</text>
+      <path d="M402 100v320" stroke="#bfd2dd" stroke-dasharray="4 4"/>
+      <text x="402" y="450">1,000</text>
+      <path d="M514 100v320" stroke="#bfd2dd" stroke-dasharray="4 4"/>
+      <text x="514" y="450">1,500</text>
+      <path d="M626 100v320" stroke="#bfd2dd" stroke-dasharray="4 4"/>
+      <text x="626" y="450">2,000</text>
+      <path d="M738 100v320" stroke="#bfd2dd" stroke-dasharray="4 4"/>
+      <text x="738" y="450">2,500</text>
+    </g>
+    <g transform="translate(0 132)">
+      <text x="32" y="7" font-size="22" font-weight="600">FeedKV</text>
+      <g transform="translate(0 -11)" fill="#1468cc">
+        <title>normal · 2,549.6 (2,419.8–2,635.3)</title>
+        <path d="M720.04 -6v12 M720.04 0H768.3 M768.3 -6v12" stroke="#1468cc" stroke-width="3"/>
+        <circle cx="749.11" r="7.5"/>
+      </g>
+      <g transform="translate(0 11)" fill="#007e72">
+        <title>celebrity · 2,132.4 (1,956.4–2,327.1)</title>
+        <path d="M616.23 -6v12 M616.23 0H699.28 M699.28 -6v12" stroke="#007e72" stroke-width="3"/>
+        <path d="M655.65 -9l9 9-9 9-9-9Z"/>
+      </g>
+      <g font-family="Consolas, monospace" font-size="22" font-weight="bold" text-anchor="end">
+        <text x="950" y="7" fill="#135aba">2,549.6</text>
+        <text x="1088" y="7" fill="#006e64">2,132.4</text>
+      </g>
+    </g>
+    <g transform="translate(0 196)">
+      <text x="32" y="7" font-size="22" font-weight="600">Redis</text>
+      <g transform="translate(0 -11)" fill="#1468cc">
+        <title>normal · 2,473.0 (2,436.2–2,559.6)</title>
+        <path d="M723.71 -6v12 M723.71 0H751.35 M751.35 -6v12" stroke="#1468cc" stroke-width="3"/>
+        <circle cx="731.95" r="7.5"/>
+      </g>
+      <g transform="translate(0 11)" fill="#007e72">
+        <title>celebrity · 2,232.2 (1,959.6–2,322.2)</title>
+        <path d="M616.95 -6v12 M616.95 0H698.17 M698.17 -6v12" stroke="#007e72" stroke-width="3"/>
+        <path d="M678.01 -9l9 9-9 9-9-9Z"/>
+      </g>
+      <g font-family="Consolas, monospace" font-size="22" font-weight="bold" text-anchor="end">
+        <text x="950" y="7" fill="#135aba">2,473.0</text>
+        <text x="1088" y="7" fill="#006e64">2,232.2</text>
+      </g>
+    </g>
+    <g transform="translate(0 260)">
+      <text x="32" y="7" font-size="22" font-weight="600">MongoDB</text>
+      <g transform="translate(0 -11)" fill="#1468cc">
+        <title>normal · 2,085.6 (1,897.6–2,181.6)</title>
+        <path d="M603.06 -6v12 M603.06 0H666.68 M666.68 -6v12" stroke="#1468cc" stroke-width="3"/>
+        <circle cx="645.17" r="7.5"/>
+      </g>
+      <g transform="translate(0 11)" fill="#007e72">
+        <title>celebrity · 2,005.4 (1,744.8–2,127.8)</title>
+        <path d="M568.84 -6v12 M568.84 0H654.63 M654.63 -6v12" stroke="#007e72" stroke-width="3"/>
+        <path d="M627.21 -9l9 9-9 9-9-9Z"/>
+      </g>
+      <g font-family="Consolas, monospace" font-size="22" font-weight="bold" text-anchor="end">
+        <text x="950" y="7" fill="#135aba">2,085.6</text>
+        <text x="1088" y="7" fill="#006e64">2,005.4</text>
+      </g>
+    </g>
+    <g transform="translate(0 324)">
+      <text x="32" y="7" font-size="22" font-weight="600">Cassandra</text>
+      <g transform="translate(0 -11)" fill="#1468cc">
+        <title>normal · 207.5 (167.3–208.7)</title>
+        <path d="M215.47 -6v12 M215.47 0H224.76 M224.76 -6v12" stroke="#1468cc" stroke-width="3"/>
+        <circle cx="224.47" r="7.5"/>
+      </g>
+      <g transform="translate(0 11)" fill="#007e72">
+        <title>celebrity · 321.8 (275.7–321.9)</title>
+        <path d="M239.76 -6v12 M239.76 0H250.11 M250.11 -6v12" stroke="#007e72" stroke-width="3"/>
+        <path d="M250.09 -9l9 9-9 9-9-9Z"/>
+      </g>
+      <g font-family="Consolas, monospace" font-size="22" font-weight="bold" text-anchor="end">
+        <text x="950" y="7" fill="#135aba">207.5</text>
+        <text x="1088" y="7" fill="#006e64">321.8</text>
+      </g>
+    </g>
+    <g transform="translate(0 388)">
+      <text x="32" y="7" font-size="22" font-weight="600">Neo4j</text>
+      <g transform="translate(0 -11)" fill="#1468cc">
+        <title>normal · 325.3 (252.6–386.1)</title>
+        <path d="M234.59 -6v12 M234.59 0H264.49 M264.49 -6v12" stroke="#1468cc" stroke-width="3"/>
+        <circle cx="250.86" r="7.5"/>
+      </g>
+      <g transform="translate(0 11)" fill="#007e72">
+        <title>celebrity · 603.5 (471.7–678.3)</title>
+        <path d="M283.66 -6v12 M283.66 0H329.93 M329.93 -6v12" stroke="#007e72" stroke-width="3"/>
+        <path d="M313.18 -9l9 9-9 9-9-9Z"/>
+      </g>
+      <g font-family="Consolas, monospace" font-size="22" font-weight="bold" text-anchor="end">
+        <text x="950" y="7" fill="#135aba">325.3</text>
+        <text x="1088" y="7" fill="#006e64">603.5</text>
+      </g>
+    </g>
+  </g>
+</svg>

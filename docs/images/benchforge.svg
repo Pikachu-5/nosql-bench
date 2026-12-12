@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 404" width="1200" height="404" role="img" aria-labelledby="title desc">
+  <title id="title">BenchForge · Local database benchmarks</title>
+  <desc id="desc">The October 2026 experiment measured 236,366 operations in 60 verified runs across five databases and 20 configurations.</desc>
+  <defs>
+    <radialGradient id="light" cx="78%" cy="36%" r="63%">
+      <stop stop-color="#164961"/>
+      <stop offset=".65" stop-color="#102a3c"/>
+      <stop offset="1" stop-color="#0d2131"/>
+    </radialGradient>
+    <linearGradient id="top" x2="1" y2=".6">
+      <stop stop-color="#e0fff9"/>
+      <stop offset="1" stop-color="#64edd6"/>
+    </linearGradient>
+    <linearGradient id="traces">
+      <stop stop-color="#4ed8df" stop-opacity="0"/>
+      <stop offset=".48" stop-color="#4ed8df"/>
+      <stop offset="1" stop-color="#83baff"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".36" stop-color="white"/>
+    </linearGradient>
+    <mask id="grid-fade"><rect x="544" width="656" height="274" fill="url(#fade)"/></mask>
+    <pattern id="grid" width="64" height="34" patternUnits="userSpaceOnUse">
+      <path d="m0 0 64 34m0-34L0 34" stroke="#6bcce6" stroke-width=".8" opacity=".13"/>
+      <circle r="1.6" cx="32" cy="17" fill="#90e0ff" opacity=".3"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="404" rx="22"/></clipPath>
+    <g id="layer">
+      <path d="M-132 0 0 70 132 0v12L0 82l-132-70Z" fill="currentColor"/>
+      <path d="M0 70 132 0v12L0 82Z" fill="#032238" opacity=".32"/>
+      <path d="M-132 0 0-70 132 0 0 70Z" stroke="#fff" stroke-opacity=".28" stroke-linejoin="round" stroke-width="2"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <rect width="1200" height="404" fill="url(#light)"/>
+    <path fill="url(#grid)" mask="url(#grid-fade)" d="M544 0h656v274H544z"/>
+    <g fill="none" stroke="url(#traces)" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M542 34h120l64 34h61l128 68 128-68h41l96-51h50"/>
+      <path d="M567 51h83l96 51h31l128 68 128-68h64l64-34h51" opacity=".55"/>
+      <path d="M520 238h150l128-68h256l128 68h38"/>
+      <path d="M560 255h140l96-51h262l96 51h72" opacity=".5"/>
+      <path d="M624 136h104l96 51m193-51h218"/>
+    </g>
+    <g fill="#a4fbed">
+      <circle cx="726" cy="68" r="5"/><circle cx="728" cy="136" r="4"/>
+      <circle cx="702" cy="221" r="5"/><circle cx="1084" cy="68" r="4"/>
+      <circle cx="1161" cy="68" r="4"/><circle cx="1118" cy="204" r="5"/>
+    </g>
+    <g transform="translate(928 86)">
+      <use href="#layer" y="94" color="#3175da" fill="#579dff"/>
+      <use href="#layer" y="47" color="#119ea7" fill="#3ed4ca"/>
+      <use href="#layer" color="#50c4b9" fill="url(#top)"/>
+      <path d="M-98 0h57l26-31L10 31 36 0h62" fill="none" stroke="#102535" stroke-width="17" stroke-linejoin="round"/>
+    </g>
+    <text x="60" y="70" fill="#81efdc" font-family="Consolas, monospace" font-size="21" letter-spacing="4" font-weight="bold">LOCAL DATABASE BENCHMARKS</text>
+    <text x="54" y="169" font-size="104" font-weight="750" letter-spacing="-5" fill="#f4faff">BenchForge</text>
+    <text x="60" y="226" fill="#c1d9e7" font-size="29">C++20 engine  ·  C# Blazor dashboard</text>
+    <rect y="274" width="1200" height="130" fill="#0a1c2b"/>
+    <path stroke="#254456" stroke-width="2" d="M0 274h1200M352 302v74m284-74v74m278-74v74"/>
+    <g font-size="50" font-weight="700" fill="#f4faff">
+      <text x="58" y="338" fill="#81efdc">236,366</text>
+      <text x="404" y="338">60</text>
+      <text x="688" y="338">20</text>
+      <text x="966" y="338">5</text>
+    </g>
+    <g font-size="23" fill="#bed3e1">
+      <text x="60" y="374">Measured operations</text>
+      <text x="406" y="374">Verified runs</text>
+      <text x="690" y="374">Configurations</text>
+      <text x="968" y="374">Databases</text>
+    </g>
+  </g>
+</svg>

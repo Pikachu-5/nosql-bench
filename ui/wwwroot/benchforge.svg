@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>BenchForge</title>
+  <rect width="64" height="64" rx="14" fill="#102535"/>
+  <path fill="#549CFF" d="m6 41 7-4 19 10 19-10 7 4-26 14z"/>
+  <path fill="#42D7CD" d="m6 31 7-4 19 10 19-10 7 4-26 14z"/>
+  <path fill="#ADFAEA" d="M6 21 32 7l26 14-26 14z"/>
+  <path stroke="#102535" stroke-linejoin="round" stroke-width="3.4" d="M12 21h12l5-6 5 12 5-6h13"/>
+</svg>

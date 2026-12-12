@@ -167,16 +167,6 @@ a:focus-visible {
     gap: 9px;
 }
 
-.brand-mark {
-    width: 28px;
-    height: 28px;
-    fill: none;
-    stroke: #70c5e5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.8;
-}
-
 .brand-divider {
     width: 1px;
     height: 22px;
